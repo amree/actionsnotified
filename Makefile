@@ -1,4 +1,4 @@
-.PHONY: build run clean install release publish
+.PHONY: build run clean install release publish site
 
 APP     = ActionsNotified.app
 SOURCES = $(wildcard Sources/ActionsNotified/*.swift)
@@ -61,3 +61,6 @@ release: build ## sign with Developer ID, notarize, staple, zip
 
 publish: release ## upload the zip as a GitHub release (v$(VERSION))
 	gh release create v$(VERSION) $(ZIP) --title "ActionsNotified $(VERSION)" --generate-notes
+
+site: ## deploy web/ to Cloudflare (wrangler.jsonc)
+	npx -y wrangler@4 deploy

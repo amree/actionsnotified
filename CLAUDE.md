@@ -33,7 +33,9 @@ Sources/ActionsNotified/
   OnboardingView.swift    first-run Window scene: gh / sign-in checks, pick recently pushed repos
 Resources/
   Info.plist              CFBundleIdentifier=com.amree.actionsnotified, LSUIElement=true
-Makefile                  build / run / clean / install targets
+Makefile                  build / run / clean / install / release / publish / site targets
+web/                      landing page (actionsnotified.amree.dev): index.html, app.js, _headers (CSP: scripts self-only, Google Fonts allowed)
+wrangler.jsonc            Cloudflare Worker static assets for web/; deploy with `make site`
 ```
 
 ## Key constraints (MVP, intentional)

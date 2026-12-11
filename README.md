@@ -2,9 +2,11 @@
 
 A macOS menu bar app that tells you when the GitHub Actions runs **you started** finish.
 
+**[Website](https://actionsnotified.amree.dev)** · **[Download](https://github.com/amree/actionsnotified/releases/latest)**
+
 It uses the [GitHub CLI](https://cli.github.com) you already have, so there's nothing new to sign in to and no token stored by the app.
 
-<img src="screenshot.png?v=4" alt="ActionsNotified: your CI runs, one glance up">
+<a href="https://actionsnotified.amree.dev"><img src="screenshot.png?v=4" alt="ActionsNotified: your CI runs, one glance up"></a>
 
 ## Requirements
 
@@ -15,7 +17,7 @@ It uses the [GitHub CLI](https://cli.github.com) you already have, so there's no
 
 Download the latest `ActionsNotified-<version>.zip` from [Releases](https://github.com/amree/actionsnotified/releases), unzip it, and move `ActionsNotified.app` to `/Applications`. Releases are signed with a Developer ID and notarized by Apple.
 
-On first launch a welcome window checks for `gh`, shows the repositories you pushed to most recently, and lets you pick the ones to watch. Allow notifications when macOS asks.
+On first launch a welcome window checks for `gh`, shows the repositories you pushed to most recently, and lets you pick the ones to watch. Allow notifications when macOS asks. More at [actionsnotified.amree.dev](https://actionsnotified.amree.dev).
 
 ## Using it
 
@@ -45,7 +47,7 @@ swift test      # unit tests
 
 ### Releasing
 
-`make release` signs with your *Developer ID Application* certificate (hardened runtime), notarizes with an App Store Connect API key, staples the ticket and writes `ActionsNotified-<version>.zip`. Set `ASC_KEY_ID` and `ASC_ISSUER` in the environment or in an untracked `local.mk`; the key is read from `~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8`. `make publish` uploads the zip as a GitHub release.
+`make release` signs with your *Developer ID Application* certificate (hardened runtime), notarizes with an App Store Connect API key, staples the ticket and writes `ActionsNotified-<version>.zip`. Set `ASC_KEY_ID` and `ASC_ISSUER` in the environment or in an untracked `local.mk`; the key is read from `~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8`. `make publish` uploads the zip as a GitHub release. `make site` deploys [actionsnotified.amree.dev](https://actionsnotified.amree.dev) from `web/` (Cloudflare, `wrangler.jsonc`).
 
 ## How it works
 

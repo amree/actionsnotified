@@ -1,0 +1,8 @@
+// actionsnotified.amree.dev: the static site in web/, served as Worker assets.
+// Deploy with `make site`.
+{
+  "name": "actionsnotified",
+  "compatibility_date": "2026-12-11",
+  "routes": [{ "pattern": "actionsnotified.amree.dev", "custom_domain": true }],
+  "assets": { "directory": "web" }
+}

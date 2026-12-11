@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ActionsNotified for Mac</title>
+<meta name="description" content="A macOS menu bar app that tells you when the GitHub Actions runs you started finish.">
+<meta property="og:title" content="ActionsNotified for Mac">
+<meta property="og:description" content="Your CI runs, one glance up. A menu bar app that tells you when the GitHub Actions runs you started finish.">
+<meta property="og:image" content="https://actionsnotified.amree.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: split hero with a live menu-bar desktop, a strip of the three menu-bar states, a 2x2 feature grid, three setup steps, a dark download band. */
+:root {
+  --bg: #f3f5f7;
+  --surface: #ffffff;
+  --ink: #14181f;
+  --ink2: #535b68;
+  --line: rgba(20, 30, 50, 0.1);
+  --accent: #1d5bd8;
+  --accent-ink: #ffffff;
+  --ok: #1f9d55;
+  --fail: #d93a3a;
+  --wait: #c98a12;
+  --glass: rgba(250, 251, 253, 0.72);
+  --glass-rim: rgba(255, 255, 255, 0.7);
+  --wall: linear-gradient(160deg, #a9c7c9 0%, #6f98a8 45%, #3d5d74 100%);
+  --band: #11161e;
+  --band-ink: #f2f4f7;
+  --band-ink2: #a3acb9;
+  --code: #eef1f5;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: "Inter", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1116; --surface: #171b22; --ink: #eef1f5; --ink2: #a1a9b6; --line: rgba(255,255,255,0.09);
+    --accent: #6f9cff; --accent-ink: #0b1220; --ok: #3ecf7a; --fail: #ff6b6b; --wait: #f0b440;
+    --glass: rgba(30, 34, 42, 0.7); --glass-rim: rgba(255,255,255,0.12);
+    --wall: linear-gradient(160deg, #24414a 0%, #1a2e3d 50%, #0f1824 100%);
+    --band: #1a2029; --band-ink: #f2f4f7; --band-ink2: #a3acb9; --code: #1f252e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1116; --surface: #171b22; --ink: #eef1f5; --ink2: #a1a9b6; --line: rgba(255,255,255,0.09);
+  --accent: #6f9cff; --accent-ink: #0b1220; --ok: #3ecf7a; --fail: #ff6b6b; --wait: #f0b440;
+  --glass: rgba(30, 34, 42, 0.7); --glass-rim: rgba(255,255,255,0.12);
+  --wall: linear-gradient(160deg, #24414a 0%, #1a2e3d 50%, #0f1824 100%);
+  --band: #1a2029; --band-ink: #f2f4f7; --band-ink2: #a3acb9; --code: #1f252e;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.mono { font-family: var(--mono); }
+
+/* Nav */
+nav .wrap { display: flex; align-items: center; gap: 24px; padding-block: 20px; }
+.brand { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 700; font-size: 20px; text-decoration: none; }
+nav .links { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 14px; }
+nav .links a:not(.btn) { text-decoration: none; color: var(--ink2); }
+nav .links a:not(.btn):hover { color: var(--ink); }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 15px/1 var(--body); text-decoration: none; padding: 13px 20px; border-radius: 999px; border: 1px solid transparent; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-quiet { border-color: var(--line); color: var(--ink); }
+.btn-quiet:hover { background: var(--surface); }
+.btn-sm { padding: 8px 14px; font-size: 13px; }
+
+/* Hero */
+.hero .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; padding-block: 48px 72px; }
+.hero h1 { font-size: clamp(40px, 5.4vw, 64px); line-height: 1.02; font-weight: 700; }
+.hero .lede { margin-top: 20px; font-size: 19px; color: var(--ink2); max-width: 30em; }
+.hero .ctas { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+.req { margin-top: 14px; font-size: 13px; color: var(--ink2); }
+
+.desk { position: relative; border-radius: 22px; background: var(--wall); min-height: 470px; overflow: hidden; box-shadow: 0 30px 70px -30px rgba(10, 30, 50, 0.45); }
+.menubar { display: flex; align-items: center; justify-content: flex-end; gap: 16px; height: 30px; padding: 0 14px; background: rgba(255,255,255,0.22); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); font: 500 13px var(--body); color: #fff; }
+.menubar .mb-icon { display: grid; place-items: center; width: 26px; height: 22px; border-radius: 6px; transition: background 0.3s; }
+.menubar .mb-icon.open { background: rgba(255,255,255,0.28); }
+.pop { transition: opacity 0.3s ease, transform 0.3s ease; }
+.pop.closed { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+.toast { position: absolute; top: 40px; right: 14px; width: 330px; max-width: calc(100% - 28px); z-index: 2; opacity: 0; transform: translateX(calc(100% + 40px)); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s; animation: none !important; }
+.toast.in { opacity: 1; transform: none; }
+.menubar .muted { opacity: 0.85; }
+
+.pop { position: absolute; top: 40px; right: 22px; width: 360px; max-width: calc(100% - 32px); padding: 14px; border-radius: 20px; background: var(--glass); border: 1px solid var(--glass-rim); backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6); box-shadow: 0 20px 50px rgba(0,0,0,0.28); font-size: 13px; color: var(--ink); }
+.pop-head { display: flex; align-items: center; gap: 6px; }
+.pop-head b { font-weight: 600; }
+.pop-head .who { color: var(--ink2); }
+.pop-head .gear { margin-left: auto; color: var(--ink2); }
+.seg { margin-top: 10px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 2px; border-radius: 999px; background: rgba(120,130,150,0.16); font-size: 12px; text-align: center; }
+.seg span { padding: 4px 0; border-radius: 999px; }
+.seg .on { background: var(--surface); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+.sec { margin-top: 10px; padding: 0 8px; font-size: 11px; font-weight: 600; color: var(--ink2); }
+.row { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px; border-radius: 10px; }
+.row.hover { background: rgba(120,130,150,0.14); }
+.row .txt { min-width: 0; flex: 1; }
+.row .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .s { font-size: 11px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .s .f { color: var(--fail); font-weight: 600; }
+.row .time { font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.rerun { font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.foot { margin-top: 8px; padding: 0 8px; font-size: 11px; color: var(--ink2); }
+#runs, #mb { transition: opacity 0.35s ease; }
+#runs.fading, #mb.fading { opacity: 0; }
+#mb.red { color: #ff5a52; }
+.row.fresh { animation: fresh 1.6s ease-out; }
+@keyframes fresh { from { background: rgba(120,130,150,0.22); } to { background: transparent; } }
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(120,130,150,0.3); border-top-color: var(--ink2); animation: spin 0.9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.cap { margin-top: 8px; font-size: 12px; color: var(--ink2); }
+.note .from { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink2); }
+.note { display: flex; gap: 10px; padding: 12px; border-radius: 18px; background: var(--glass); border: 1px solid var(--glass-rim); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); box-shadow: 0 14px 34px rgba(0,0,0,0.22); font-size: 12.5px; animation: drop 0.6s 0.4s ease-out both; }
+.note .app { width: 30px; height: 30px; flex: none; }
+.note b { display: block; font-size: 13px; }
+.note small { color: var(--ink2); font-size: 12px; }
+.note .when { margin-left: auto; color: var(--ink2); font-size: 11px; }
+@keyframes drop { from { transform: translateY(-10px); } to { transform: none; } }
+
+/* States strip */
+.states { border-block: 1px solid var(--line); background: var(--surface); }
+.states .wrap { display: grid; grid-template-columns: 1.1fr repeat(3, 1fr); gap: 32px; padding-block: 36px; align-items: center; }
+.states h2 { font-size: 22px; }
+.state { display: flex; gap: 14px; align-items: flex-start; }
+.state .glyph { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line); }
+.state b { display: block; font-size: 15px; }
+.state p { font-size: 14px; color: var(--ink2); }
+
+/* Features */
+section.block { padding-block: 88px 24px; }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.block h2 { margin-top: 10px; font-size: clamp(30px, 3.6vw, 42px); line-height: 1.1; max-width: 18em; }
+.grid { margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card h3 { font-size: 21px; }
+.card p { color: var(--ink2); max-width: 34em; }
+.card .demo { margin-top: 14px; padding: 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); background: var(--surface); }
+.chip.dim { opacity: 0.45; text-decoration: line-through; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.menu { width: 220px; max-width: 100%; padding: 5px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 24px rgba(0,0,0,0.12); }
+.menu div { padding: 5px 10px; border-radius: 7px; }
+.menu .hi { background: var(--accent); color: var(--accent-ink); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; }
+.check { display: flex; align-items: center; gap: 8px; }
+.check + .check { margin-top: 6px; }
+.check small { color: var(--ink2); font-family: var(--mono); font-size: 11px; }
+
+/* Steps */
+.steps { margin-top: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; counter-reset: step; }
+.step { padding-top: 20px; border-top: 2px solid var(--ink); min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.step .n { font: 500 13px var(--mono); color: var(--ink2); }
+.step h3 { font-size: 20px; }
+.step p { color: var(--ink2); font-size: 15px; }
+.cmd { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: 10px; background: var(--code); font: 13px var(--mono); }
+.cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; }
+.cmd code::before { content: "$ "; color: var(--ink2); }
+.copy { font: 500 12px var(--body); padding: 4px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+
+/* Download band */
+.band { margin-block: 96px 0; }
+.band .inner { background: var(--band); color: var(--band-ink); border-radius: 28px; padding: 48px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; }
+.band h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; }
+.band p { margin-top: 10px; color: var(--band-ink2); }
+.band .btn-quiet { color: var(--band-ink); border-color: rgba(255,255,255,0.2); }
+.band .btn-quiet:hover { background: rgba(255,255,255,0.06); }
+.band .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.band .btn-primary { background: #ffffff; color: #11161e; }
+
+footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; padding-block: 40px 56px; font-size: 13px; color: var(--ink2); }
+
+@media (max-width: 900px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 40px; padding-block: 24px 56px; }
+  .states .wrap { grid-template-columns: 1fr 1fr; }
+  .states h2 { grid-column: 1 / -1; }
+  .steps { grid-template-columns: 1fr; }
+  .band .inner { grid-template-columns: 1fr; padding: 32px; }
+}
+@media (max-width: 640px) {
+  nav .links a.hide-sm { display: none; }
+  .grid { grid-template-columns: 1fr; }
+  .states .wrap { grid-template-columns: 1fr; }
+  .desk { min-height: 470px; }
+  .pop { right: 16px; left: 16px; width: auto; max-width: none; }
+  .menubar .muted { display: none; }
+  .band .inner { padding: 28px 22px; border-radius: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin, .note { animation: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="3.6" fill="currentColor"/></symbol>
+  <symbol id="appicon" viewBox="0 0 160 160"><rect width="160" height="160" rx="36" fill="#eef1f6"/><rect x="0.75" y="0.75" width="158.5" height="158.5" rx="35.3" fill="none" stroke="#000" stroke-opacity="0.12" stroke-width="1.5"/><path d="M34 80 H124" stroke="#1d2533" stroke-width="12" stroke-linecap="round"/><circle cx="34" cy="80" r="21" fill="#1d2533"/><circle cx="80" cy="80" r="21" fill="#1d2533"/><circle cx="122" cy="80" r="27" fill="#34c759"/><path d="M110 80.5 l8.5 8.5 l15 -16" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="idle" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="active" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="0.1 4.3" stroke-linecap="round"/></symbol>
+  <symbol id="failed" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="currentColor"/></symbol>
+  <symbol id="ok" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="currentColor"/><path d="M6.3 10.3l2.4 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="x" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="currentColor"/><path d="M7.2 7.2l5.6 5.6M12.8 7.2l-5.6 5.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="gear" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="apple" viewBox="0 0 16 16"><path fill="currentColor" d="M11.2 8.5c0-1.6 1.3-2.4 1.4-2.4-.8-1.1-2-1.3-2.4-1.3-1-.1-2 .6-2.5.6s-1.3-.6-2.2-.6C4.4 4.8 3.3 5.5 2.7 6.6 1.5 8.7 2.4 11.8 3.6 13.5c.6.8 1.2 1.7 2.1 1.7.8 0 1.2-.5 2.2-.5s1.3.5 2.2.5 1.5-.8 2-1.7c.7-.9.9-1.8.9-1.9 0 0-1.8-.7-1.8-2.9zM9.6 3.6c.4-.5.8-1.3.7-2.1-.7 0-1.5.5-2 1-.4.5-.8 1.3-.7 2 .8.1 1.5-.4 2-.9z"/></symbol>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><svg width="28" height="28"><use href="#appicon"/></svg>ActionsNotified</a>
+    <div class="links">
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="https://github.com/amree/actionsnotified">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/amree/actionsnotified/releases/latest"><svg width="13" height="13"><use href="#apple"/></svg>Download</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Your CI runs, one glance up.</h1>
+      <p class="lede">ActionsNotified sits in the menu bar and watches the GitHub Actions runs you start. It tells you when they finish, so you can stop refreshing the Actions tab.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="https://github.com/amree/actionsnotified/releases/latest"><svg width="15" height="15"><use href="#apple"/></svg>Download for Mac</a>
+        <a class="btn btn-quiet" href="#how">How it works</a>
+      </div>
+      <p class="req">Version 0.1.0 · macOS 26 or later · Apple Silicon</p>
+    </div>
+
+    <div class="desk" role="img" aria-label="The ActionsNotified menu open on a Mac desktop, showing two running workflow runs and three finished ones.">
+      <div class="menubar">
+        <span class="muted">Wed 12 Nov</span>
+        <span class="mb-icon open"><svg id="mb" width="15" height="15"><use href="#active"/></svg></span>
+        <span class="muted" id="clock">9:41</span>
+      </div>
+
+      <div class="pop">
+        <div class="pop-head">
+          <svg width="15" height="15"><use href="#logo"/></svg><b>ActionsNotified</b><span class="who">@amree</span>
+          <svg class="gear" width="16" height="16"><use href="#gear"/></svg>
+        </div>
+        <div class="seg"><span class="on">All</span><span>PR</span><span>Push</span><span>Manual</span></div>
+
+        <div id="runs">
+        <div class="sec">Running</div>
+        <div class="row"><span class="spin"></span>
+          <div class="txt"><div class="t">fix/flaky-login-spec</div><div class="s">amree/gheen · CI</div></div>
+          <span class="time" data-start="187">3:07</span></div>
+        <div class="row"><span class="spin"></span>
+          <div class="txt"><div class="t">Release 0.1.0</div><div class="s">amree/gheen · main · Release</div></div>
+          <span class="time" data-start="52">0:52</span></div>
+
+        <div class="sec">Finished</div>
+        <div class="row hover"><svg width="16" height="16" style="color:var(--fail);flex:none"><use href="#x"/></svg>
+          <div class="txt"><div class="t">Bump rails to 8.1</div><div class="s"><span class="f">Failed</span> · petakopi/web · deps · Test</div></div>
+          <span class="rerun">Rerun</span><span class="time">4m</span></div>
+        <div class="row"><svg width="16" height="16" style="color:var(--ok);flex:none"><use href="#ok"/></svg>
+          <div class="txt"><div class="t">feat/settings-window</div><div class="s">amree/gheen · CI</div></div>
+          <span class="time">12m</span></div>
+        <div class="row"><svg width="16" height="16" style="color:var(--ok);flex:none"><use href="#ok"/></svg>
+          <div class="txt"><div class="t">Deploy production</div><div class="s">petakopi/web · main · Deploy</div></div>
+          <span class="time">1h</span></div>
+        </div>
+        <div class="foot">Updated 8 seconds ago</div>
+      </div>
+
+      <div class="note toast" id="toast" aria-hidden="true">
+        <svg class="app" width="30" height="30"><use href="#appicon"/></svg>
+        <div style="min-width:0"><span class="from">ActionsNotified</span><b>✅ Release 0.1.0</b><small>amree/gheen · main · Release</small></div>
+        <span class="when">now</span>
+      </div>
+
+    </div>
+  </div>
+</header>
+
+<section class="states" aria-label="Menu bar icon states">
+  <div class="wrap">
+    <h2>Read it from the menu bar.</h2>
+    <div class="state"><span class="glyph"><svg width="18" height="18"><use href="#idle"/></svg></span>
+      <div><b>Nothing running</b><p>ActionsNotified checks less often while you're idle.</p></div></div>
+    <div class="state"><span class="glyph"><svg width="18" height="18"><use href="#active"/></svg></span>
+      <div><b>A run is in progress</b><p>Checks every 30 seconds until it's done.</p></div></div>
+    <div class="state"><span class="glyph" style="color:var(--fail)"><svg width="18" height="18"><use href="#failed"/></svg></span>
+      <div><b>Something failed</b><p>Stays red until you open the menu.</p></div></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <p class="eyebrow">What it does</p>
+    <h2>Built for the wait between push and green.</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>Only the runs you started</h3>
+        <p>ActionsNotified keeps runs where you're the triggering actor. Dependabot, nightly cron jobs and a teammate's deploy stay out of your list.</p>
+        <div class="demo chips">
+          <span class="chip"><svg width="12" height="12" style="color:var(--ok)"><use href="#ok"/></svg>your push</span>
+          <span class="chip"><svg width="12" height="12" style="color:var(--ok)"><use href="#ok"/></svg>your PR</span>
+          <span class="chip"><svg width="12" height="12" style="color:var(--ok)"><use href="#ok"/></svg>your manual run</span>
+          <span class="chip dim">dependabot</span>
+          <span class="chip dim">schedule</span>
+          <span class="chip dim">someone else</span>
+        </div>
+      </article>
+      <article class="card">
+        <h3>A notification when it finishes</h3>
+        <p>Choose to hear about every finished run, only failures, or nothing. Click the notification to open the run on GitHub. A rerun counts as a new run, so you're told again.</p>
+        <div class="demo">
+          <div class="note">
+            <svg class="app" width="30" height="30"><use href="#appicon"/></svg>
+            <div style="min-width:0"><span class="from">ActionsNotified</span><b>✅ Add Settings window</b><small>amree/gheen · feat/settings-window · CI</small></div>
+            <span class="when">now</span>
+          </div>
+          <p class="cap">A macOS notification, sent when your run finishes. Click it to open the run.</p>
+          <p class="cap" style="margin-top:14px;color:var(--ink)">Notify me when</p>
+          <div class="check"><svg width="14" height="14" style="color:var(--accent)"><use href="#ok"/></svg>Any run finishes</div>
+          <div class="check"><svg width="14" height="14" style="color:var(--line)"><use href="#idle"/></svg>A run fails</div>
+          <div class="check"><svg width="14" height="14" style="color:var(--line)"><use href="#idle"/></svg>Never</div>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Rerun without opening a browser</h3>
+        <p>Hover a finished run and pick Rerun. For a failed run you can rerun only the failed jobs.</p>
+        <div class="demo">
+          <div class="menu"><div class="hi">Rerun Failed Jobs</div><div>Rerun All Jobs</div><hr><div>Open in Browser</div></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Nothing new to sign in to</h3>
+        <p>ActionsNotified asks the GitHub CLI for everything. It stores no token of its own, and every call it makes is written to a log you can open from Settings.</p>
+        <div class="demo">
+          <div class="check"><svg width="14" height="14" style="color:var(--ok)"><use href="#ok"/></svg>GitHub CLI found <small>/opt/homebrew/bin/gh</small></div>
+          <div class="check"><svg width="14" height="14" style="color:var(--ok)"><use href="#ok"/></svg>Signed in as @amree <small>github.com</small></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="how">
+  <div class="wrap">
+    <p class="eyebrow">Set up</p>
+    <h2>Running in about two minutes.</h2>
+    <div class="steps">
+      <div class="step">
+        <span class="n">Step 1</span>
+        <h3>Install the GitHub CLI</h3>
+        <p>Skip this if <span class="mono">gh</span> already works in your terminal.</p>
+        <div class="cmd"><code>brew install gh</code><button class="copy" type="button" data-copy="brew install gh">Copy</button></div>
+        <div class="cmd"><code>gh auth login</code><button class="copy" type="button" data-copy="gh auth login">Copy</button></div>
+      </div>
+      <div class="step">
+        <span class="n">Step 2</span>
+        <h3>Open ActionsNotified and pick repositories</h3>
+        <p>The welcome window lists the repositories you pushed to most recently. Tick the ones to watch, or type any <span class="mono">owner/repo</span>.</p>
+      </div>
+      <div class="step">
+        <span class="n">Step 3</span>
+        <h3>Push some code</h3>
+        <p>Your next run appears in the menu bar within half a minute. Turn on Launch at login in Settings so it's always there.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="inner">
+      <div>
+        <h2>Stop watching the Actions tab.</h2>
+        <p>Signed and notarized for macOS 26 on Apple Silicon.</p>
+      </div>
+      <div class="ctas">
+        <a class="btn btn-primary" href="https://github.com/amree/actionsnotified/releases/latest"><svg width="15" height="15"><use href="#apple"/></svg>Download for Mac</a>
+        <a class="btn btn-quiet" href="https://github.com/amree/actionsnotified">View source</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>ActionsNotified · made by Amree Zaid</span>
+    <span>Not affiliated with GitHub.</span>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

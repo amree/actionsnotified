@@ -7,3 +7,4 @@ ActionsNotified.app/
 .DS_Store
 ActionsNotified-*.zip
 local.mk
+.wrangler/
