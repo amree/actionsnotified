@@ -2,11 +2,11 @@
 
 A macOS menu bar app that tells you when the GitHub Actions runs **you started** finish.
 
-**[Website](https://actionsnotified.amree.dev)** · **[Download](https://github.com/amree/actionsnotified/releases/latest)**
+**[Website](https://actionsnotified.amree.dev)** · **[Install](#install)**
 
 It uses the [GitHub CLI](https://cli.github.com) you already have, so there's nothing new to sign in to and no token stored by the app.
 
-<a href="https://actionsnotified.amree.dev"><img src="screenshot.png?v=4" alt="ActionsNotified: your CI runs, one glance up"></a>
+<a href="https://actionsnotified.amree.dev"><img src="screenshot.png?v=5" alt="ActionsNotified: your CI runs, one glance up"></a>
 
 ## Requirements
 
@@ -15,9 +15,14 @@ It uses the [GitHub CLI](https://cli.github.com) you already have, so there's no
 
 ## Install
 
-Download the latest `ActionsNotified-<version>.zip` from [Releases](https://github.com/amree/actionsnotified/releases), unzip it, and move `ActionsNotified.app` to `/Applications`. Releases are signed with a Developer ID and notarized by Apple.
+Build it yourself; there are no prebuilt downloads. Needs the Xcode Command Line Tools (`xcode-select --install`).
 
-On first launch a welcome window checks for `gh`, shows the repositories you pushed to most recently, and lets you pick the ones to watch. Allow notifications when macOS asks. More at [actionsnotified.amree.dev](https://actionsnotified.amree.dev).
+```sh
+git clone https://github.com/amree/actionsnotified.git && cd actionsnotified
+make install    # builds and copies ActionsNotified.app to /Applications
+```
+
+Then open ActionsNotified from `/Applications`. On first launch a welcome window checks for `gh`, shows the repositories you pushed to most recently, and lets you pick the ones to watch. Allow notifications when macOS asks. More at [actionsnotified.amree.dev](https://actionsnotified.amree.dev).
 
 ## Using it
 
@@ -45,9 +50,9 @@ swift test      # unit tests
 
 `open ActionsNotified.app --args -demo` launches with fake runs in every state and a preview window of the menu. Demo settings are kept separate from your real ones.
 
-### Releasing
+### Website
 
-`make release` signs with your *Developer ID Application* certificate (hardened runtime), notarizes with an App Store Connect API key, staples the ticket and writes `ActionsNotified-<version>.zip`. Set `ASC_KEY_ID` and `ASC_ISSUER` in the environment or in an untracked `local.mk`; the key is read from `~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8`. `make publish` uploads the zip as a GitHub release. `make site` deploys [actionsnotified.amree.dev](https://actionsnotified.amree.dev) from `web/` (Cloudflare, `wrangler.jsonc`).
+`make site` deploys [actionsnotified.amree.dev](https://actionsnotified.amree.dev) from `web/` (Cloudflare, `wrangler.jsonc`).
 
 ## How it works
 

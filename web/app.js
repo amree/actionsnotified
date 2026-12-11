@@ -9,11 +9,11 @@
 
   // Runs, and the story the popover loops through.
   const R = {
-    flaky:   { t: 'fix/flaky-login-spec', s: 'amree/gheen · CI' },
-    release: { t: 'Release 0.1.0', s: 'amree/gheen · main · Release' },
-    bump:    { t: 'Bump rails to 8.1', s: 'petakopi/web · deps · Test' },
-    settings:{ t: 'feat/settings-window', s: 'amree/gheen · CI' },
-    deploy:  { t: 'Deploy production', s: 'petakopi/web · main · Deploy' },
+    flaky:   { t: 'fix/flaky-login-spec', s: 'acme/api · CI' },
+    release: { t: 'Release 0.1.0', s: 'acme/api · main · Release' },
+    bump:    { t: 'Bump rails to 8.1', s: 'acme/web · deps · Test' },
+    settings:{ t: 'feat/settings-window', s: 'acme/api · CI' },
+    deploy:  { t: 'Deploy production', s: 'acme/web · main · Deploy' },
   };
   // [run, state, time] — state: run | wait | ok | fail; for run, time = elapsed seconds.
   const frames = [
@@ -54,9 +54,9 @@
   // Notifications fire on the frames where a run finishes: the popover closes
   // (as it would while you work), the banner slides in, then the menu reopens.
   const notes = {
-    1: ['✅', 'Release 0.1.0', 'amree/gheen · main · Release'],
-    2: ['❌', 'Fix flaky login spec', 'amree/gheen · fix/flaky-login-spec · CI'],
-    5: ['✅', 'Fix flaky login spec', 'amree/gheen · fix/flaky-login-spec · CI'],
+    1: ['✅', 'Release 0.1.0', 'acme/api · main · Release'],
+    2: ['❌', 'Fix flaky login spec', 'acme/api · fix/flaky-login-spec · CI'],
+    5: ['✅', 'Fix flaky login spec', 'acme/api · fix/flaky-login-spec · CI'],
   };
   const pop = document.querySelector('.pop'), toast = document.getElementById('toast');
   const mbBox = mb.parentElement;

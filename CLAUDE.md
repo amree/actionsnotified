@@ -33,7 +33,7 @@ Sources/ActionsNotified/
   OnboardingView.swift    first-run Window scene: gh / sign-in checks, pick recently pushed repos
 Resources/
   Info.plist              CFBundleIdentifier=com.amree.actionsnotified, LSUIElement=true
-Makefile                  build / run / clean / install / release / publish / site targets
+Makefile                  build / run / clean / install / site targets
 web/                      landing page (actionsnotified.amree.dev): index.html, app.js, _headers (CSP: scripts self-only, Google Fonts allowed)
 wrangler.jsonc            Cloudflare Worker static assets for web/; deploy with `make site`
 ```
@@ -44,6 +44,7 @@ wrangler.jsonc            Cloudflare Worker static assets for web/; deploy with 
 - `per_page=100`: runs beyond the latest 100 on a very busy repo may be missed
 - Red menubar icon clears on dropdown-open only (no success-based auto-clear)
 - Single `github.com` account
+- No prebuilt release: no Developer ID signing, no notarization, no App Store (decided 2026-12-11). Install is clone + `make install`; the site's Install buttons point at the README
 
 ## Key design decisions
 - `gh` path resolved once at startup via `zsh -lc 'command -v gh'` + candidate fallbacks; cached; user-overridable in Settings
